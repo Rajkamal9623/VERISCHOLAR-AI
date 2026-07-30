@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}VeriScholar AI{% endblock %}</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+    --primary-color: #4f46e5;
+    --primary-hover: #4338ca;
+    --admin-color: #e11d48;
+    --bg-gradient: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+    --card-shadow: 0 10px 30px -5px rgba(0, 0, 0, 0.05), 0 8px 10px -6px rgba(0, 0, 0, 0.04);
+}
+
+body {
+    background: var(--bg-gradient);
+    font-family: 'Inter', sans-serif;
+    color: #1e293b;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+/* Glassmorphism Navbar */
+.navbar {
+    backdrop-filter: blur(12px);
+    background-color: rgba(15, 23, 42, 0.9) !important;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+/* Enhanced Cards */
+.card {
+    border: 1px solid rgba(226, 232, 240, 0.8);
+    border-radius: 16px;
+    box-shadow: var(--card-shadow);
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    background: #ffffff;
+}
+
+.card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 20px 35px -5px rgba(79, 70, 229, 0.12), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+    border-color: rgba(79, 70, 229, 0.3);
+}
+
+/* Glowing Buttons */
+.btn-primary {
+    background: linear-gradient(135deg, #4f46e5 0%, #4338ca 100%);
+    border: none;
+    border-radius: 10px;
+    font-weight: 600;
+    box-shadow: 0 4px 12px rgba(79, 70, 229, 0.3);
+    transition: all 0.2s ease;
+}
+
+.btn-primary:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 6px 16px rgba(79, 70, 229, 0.4);
+}
+
+/* Modern Form Controls */
+.form-control {
+    border-radius: 10px;
+    padding: 12px 16px;
+    border: 1.5px solid #cbd5e1;
+    transition: all 0.2s ease;
+}
+
+.form-control:focus {
+    border-color: #4f46e5;
+    box-shadow: 0 0 0 4px rgba(79, 70, 229, 0.1);
+}
+
+/* Floating Interactive Chat Widget UI */
+.chat-widget-container {
+    position: fixed;
+    bottom: 30px;
+    right: 30px;
+    z-index: 1050;
+}
+
+.chat-popup {
+    display: none;
+    width: 400px;
+    height: 550px;
+    background: #ffffff;
+    border-radius: 20px;
+    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+    flex-direction: column;
+    overflow: hidden;
+    animation: scaleUp 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+    border: 1px solid rgba(226, 232, 240, 0.8);
+}
+
+.chat-popup.active {
+    display: flex;
+}
+
+@keyframes scaleUp {
+    from { opacity: 0; transform: scale(0.95) translateY(20px); }
+    to { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+.chat-header {
+    background: linear-gradient(135deg, #4f46e5 0%, #4338ca 100%);
+    color: white;
+    padding: 18px 20px;
+    font-weight: 600;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.chat-header-admin {
+    background: linear-gradient(135deg, #e11d48 0%, #be123c 100%) !important;
+}
+
+.chat-body {
+    flex: 1;
+    padding: 20px;
+    overflow-y: auto;
+    background: #f8fafc;
+    font-size: 0.92rem;
+}
+
+.chat-footer {
+    padding: 15px;
+    background: #ffffff;
+    border-top: 1px solid #f1f5f9;
+}
+
+.chat-toggle-btn {
+    background: linear-gradient(135deg, #4f46e5 0%, #4338ca 100%);
+    color: white;
+    border: none;
+    border-radius: 50px;
+    padding: 14px 26px;
+    box-shadow: 0 10px 25px -5px rgba(79, 70, 229, 0.4);
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    transition: all 0.25s ease;
+}
+
+.chat-toggle-btn:hover {
+    transform: scale(1.05);
+}
+
+.chat-toggle-btn-admin {
+    background: linear-gradient(135deg, #e11d48 0%, #be123c 100%) !important;
+    box-shadow: 0 10px 25px -5px rgba(225, 29, 72, 0.4);
+}
+
+    </style>
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-dark mb-4 py-3">
+        <div class="container">
+            <a class="navbar-brand fw-bold fs-4" href="#">🎓 VeriScholar <span class="text-primary">AI</span></a>
+            {% if current_user.is_authenticated %}
+                <div class="d-flex align-items-center gap-3">
+                    <span class="navbar-text text-light small bg-secondary bg-opacity-25 px-3 py-1 rounded-pill">
+                        👤 <b>{{ current_user.username }}</b> <span class="text-uppercase text-info small">({{ current_user.role }})</span>
+                    </span>
+                    <a href="/logout" class="btn btn-outline-light btn-sm px-3 rounded-pill">Logout</a>
+                </div>
+            {% endif %}
+        </div>
+    </nav>
+
+    <div class="container main-content">
+        {% with messages = get_flashed_messages() %}
+          {% if messages %}
+            <div class="alert alert-primary alert-dismissible fade show shadow-sm border-0 mb-4" role="alert">
+              ✨ {{ messages[0] }}
+              <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+          {% endif %}
+        {% endwith %}
+
+        {% block content %}{% endblock %}
+    </div>
+
+    {% if current_user.is_authenticated %}
+    <div class="chat-widget-container">
+        <div class="chat-popup" id="chatPopup">
+            <div class="chat-header {% if current_user.role == 'admin' %}chat-header-admin{% endif %}">
+                <span>
+                    {% if current_user.role == 'admin' %}
+                        🛡️ Admin Console Assistant
+                    {% else %}
+                        💬 Research Student Assistant
+                    {% endif %}
+                </span>
+                <button type="button" class="btn-close btn-close-white" onclick="toggleChat()"></button>
+            </div>
+            <div class="chat-body" id="chatBody">
+                <div class="p-3 mb-3 bg-white rounded-3 shadow-sm border border-light">
+                    {% if current_user.role == 'admin' %}
+                        <p class="mb-0 text-muted">👋 Hello Admin <b>{{ current_user.username }}</b>. I can help you monitor user approval requests, review system repository indexes, or audit paper metadata.</p>
+                    {% else %}
+                        <p class="mb-0 text-muted">👋 Hello <b>{{ current_user.username }}</b>! Use me to extract summaries, compare cross-paper indices, or identify research gaps.</p>
+                    {% endif %}
+                </div>
+                {% if response %}
+                    <div class="p-3 mb-3 {% if current_user.role == 'admin' %}bg-danger bg-opacity-15 border-danger{% else %}bg-indigo bg-opacity-10 border-primary{% endif %} text-dark rounded-3 shadow-sm border border-opacity-25">
+                        <b>🤖 AI Insight:</b><br><div style="white-space: pre-wrap;">{{ response }}</div>
+                    </div>
+                {% endif %}
+            </div>
+            <div class="chat-footer">
+                <form method="POST" class="d-flex gap-2">
+                    <input type="text" name="query" class="form-control form-control-sm" placeholder="{% if current_user.role == 'admin' %}Ask about users or docs...{% else %}Ask about research summaries...{% endif %}" required>
+                    <button type="submit" class="btn {% if current_user.role == 'admin' %}btn-danger{% else %}btn-primary{% endif %} btn-sm px-3">Send</button>
+                </form>
+            </div>
+        </div>
+        <button class="chat-toggle-btn {% if current_user.role == 'admin' %}chat-toggle-btn-admin{% endif %}" onclick="toggleChat()">
+            <span>{% if current_user.role == 'admin' %}🛡️{% else %}🤖{% endif %}</span> 
+            {% if current_user.role == 'admin' %}Admin AI Tool{% else %}AI Chat Assistant{% endif %}
+        </button>
+    </div>
+    {% endif %}
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        function toggleChat() {
+            const popup = document.getElementById('chatPopup');
+            popup.classList.toggle('active');
+        }
+
+        document.addEventListener("DOMContentLoaded", function() {
+            const hasResponse = "{{ 'true' if response else 'false' }}";
+            if (hasResponse === 'true') {
+                const popup = document.getElementById('chatPopup');
+                if (popup) {
+                    popup.classList.add('active');
+                }
+            }
+        });
+    </script>
+</body>
+</html>

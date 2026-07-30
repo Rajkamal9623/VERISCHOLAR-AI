@@ -1,0 +1,122 @@
+{% extends "base.html" %}
+{% block title %}Dashboard - VeriScholar AI{% endblock %}
+{% block content %}
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="p-5 rounded-4 shadow-sm border-0 position-relative overflow-hidden text-white" style="background: linear-gradient(135deg, #1e1b4b 0%, #312e81 100%);">
+            <div class="position-absolute top-0 end-0 p-4 opacity-10 display-1">🔬</div>
+            <span class="badge bg-indigo bg-opacity-50 text-white mb-2 px-3 py-1 rounded-pill border border-light border-opacity-25">Workspace Active</span>
+            <h1 class="fw-bold mb-2">Academic Research Suite</h1>
+            <p class="text-white-50 lead mb-0">Harness automated AI synthesis to extract summaries, compare cross-paper indices, and surface hidden literature gaps.</p>
+        </div>
+    </div>
+</div>
+
+<div class="row g-3 mb-5">
+    <div class="col-md-3">
+        <div class="card p-4 text-center h-100 action-card" onclick="setResearchMode('summary')">
+            <div class="display-6 mb-2">📝</div>
+            <h5 class="fw-bold text-dark">Summarize & Concepts</h5>
+            <p class="text-muted small mb-0">Extract core findings and key theories from indices.</p>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card p-4 text-center h-100 action-card" onclick="setResearchMode('compare')">
+            <div class="display-6 mb-2">⚖️</div>
+            <h5 class="fw-bold text-dark">Compare Papers</h5>
+            <p class="text-muted small mb-0">Evaluate methodologies and metrics side-by-side.</p>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card p-4 text-center h-100 action-card" onclick="setResearchMode('gaps')">
+            <div class="display-6 mb-2">🔍</div>
+            <h5 class="fw-bold text-dark">Highlight Gaps</h5>
+            <p class="text-muted small mb-0">Identify unaddressed limitations and future scope.</p>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card p-4 text-center h-100 action-card" onclick="setResearchMode('review')">
+            <div class="display-6 mb-2">📑</div>
+            <h5 class="fw-bold text-dark">Literature Review</h5>
+            <p class="text-muted small mb-0">Synthesize coherent academic review insights.</p>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-12">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h3 class="fw-bold text-dark mb-0">📄 Indexed Document Repository</h3>
+            <span class="badge bg-secondary bg-opacity-10 text-dark px-3 py-2 rounded-pill">{{ documents|length }} Document(s) Loaded</span>
+        </div>
+        
+        {% if documents %}
+            <div class="row g-4">
+                {% for doc in documents %}
+                <div class="col-md-6">
+                    <div class="card h-100 p-4 border-start border-primary border-4 shadow-sm">
+                        <div class="d-flex justify-content-between align-items-start mb-2">
+                            <h5 class="fw-bold text-primary mb-0">{{ doc.title }}</h5>
+                            <span class="badge bg-light text-secondary border">ID #{{ doc.id }}</span>
+                        </div>
+                        <p class="text-muted small mb-3 flex-grow-1">{{ doc.abstract }}</p>
+                        <div class="mt-auto pt-3 border-top d-flex justify-content-between align-items-center">
+                            <small class="text-muted">Uploaded by: <b>{{ doc.uploaded_by }}</b></small>
+                            <button class="btn btn-sm btn-outline-primary rounded-pill px-3" onclick="setResearchMode('summary')">Analyze with AI</button>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="card p-5 text-center text-muted bg-white">
+                <div class="display-4 mb-3">📭</div>
+                <h5>Repository is Empty</h5>
+                <p class="small text-muted mb-0">Log into the admin portal to index and upload academic abstracts.</p>
+            </div>
+        {% endif %}
+    </div>
+</div>
+
+<style>
+    .action-card {
+        cursor: pointer;
+        transition: all 0.25s ease;
+        background: #ffffff;
+        border: 1px solid rgba(226, 232, 240, 0.8) !important;
+    }
+    .action-card:hover {
+        transform: translateY(-5px);
+        border-color: #4f46e5 !important;
+        box-shadow: 0 15px 30px -5px rgba(79, 70, 229, 0.15);
+    }
+</style>
+
+<script>
+    function setResearchMode(modeType) {
+        const popup = document.getElementById('chatPopup');
+        if (popup) popup.classList.add('active');
+        
+        const form = document.querySelector('.chat-footer form');
+        if (!form) return;
+
+        let modeInput = form.querySelector('input[name="mode"]');
+        if (!modeInput) {
+            modeInput = document.createElement('input');
+            modeInput.type = 'hidden';
+            modeInput.name = 'mode';
+            form.appendChild(modeInput);
+        }
+        modeInput.value = modeType;
+        
+        const queryInput = form.querySelector('input[name="query"]');
+        if (queryInput) {
+            if (modeType === 'summary') queryInput.value = "Provide an in-depth summary and core conceptual breakdown.";
+            if (modeType === 'compare') queryInput.value = "Compare and contrast the findings and methodologies across the papers.";
+            if (modeType === 'gaps') queryInput.value = "Identify unaddressed research limitations and literature gaps.";
+            if (modeType === 'review') queryInput.value = "Generate a structured synthesis literature review.";
+            queryInput.focus();
+        }
+    }
+</script>
+{% endblock %}

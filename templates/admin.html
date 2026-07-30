@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+{% block title %}Admin Portal - VeriScholar AI{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2>🛡️ Administrator Portal</h2>
+        <span class="badge bg-danger">Full Privileged Access: {{ current_user.username }}</span>
+    </div>
+    <a href="/logout" class="btn btn-outline-danger btn-sm">Logout</a>
+</div>
+
+<div class="card p-4 mb-4">
+    <h4 class="mb-3">👥 User Access & Approval Queue</h4>
+    <div class="table-responsive">
+        <table class="table align-middle">
+            <thead class="table-light">
+                <tr>
+                    <th>Username</th>
+                    <th>Role</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for u in users %}
+                <tr>
+                    <td><b>{{ u.username }}</b></td>
+                    <td><span class="badge bg-secondary">{{ u.role }}</span></td>
+                    <td>
+                        {% if u.is_approved %}
+                            <span class="badge bg-success">Approved</span>
+                        {% else %}
+                            <span class="badge bg-warning text-dark">Pending Approval</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if not u.is_approved %}
+                            <a href="/admin/approve/{{ u.id }}" class="btn btn-sm btn-success">Approve</a>
+                        {% endif %}
+                        {% if u.username != current_user.username %}
+                            <a href="/admin/delete/{{ u.id }}" class="btn btn-sm btn-outline-danger">Remove</a>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-6 mb-4">
+        <div class="card p-4 h-100">
+            <h4 class="mb-3">⚡ System Upload Console</h4>
+            <form action="/upload-doc" method="POST">
+                <div class="mb-3">
+                    <label class="form-label">Research Paper Title</label>
+                    <input type="text" name="title" class="form-control" placeholder="Enter title" required>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Abstract / Document Text</label>
+                    <textarea name="abstract" class="form-control" rows="4" placeholder="Paste research abstract here..." required></textarea>
+                </div>
+                <button type="submit" class="btn btn-dark w-100">Upload & Force AI Index</button>
+            </form>
+        </div>
+    </div>
+
+    <div class="col-md-6 mb-4">
+        <div class="card p-4 h-100">
+            <h4 class="mb-3">🗂️ Global Document Index</h4>
+            <ul class="list-group overflow-auto" style="max-height: 250px;">
+                {% for doc in documents %}
+                    <li class="list-group-item">
+                        <strong>{{ doc.title }}</strong><br>
+                        <small class="text-muted">{{ doc.ai_summary }}</small>
+                    </li>
+                {% endfor %}
+            </ul>
+        </div>
+    </div>
+</div>
+{% endblock %}
